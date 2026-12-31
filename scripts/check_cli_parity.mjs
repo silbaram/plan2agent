@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Verify that Plan2Agent v1 canonical skills/agents and provider mirrors are in sync with no extras. */
+/** Verify that Plan2Agent canonical skills/agents and provider mirrors are in sync with no extras. */
 
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { expectedMirrorFiles, syncCliAssets } from './sync_cli_assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED_SKILLS = ['p2a-next', 'p2a-work'];
+const EXPECTED_SKILLS = ['p2a'];
 const EXPECTED_AGENTS = ['p2a-implementer', 'p2a-reviewer'];
 
 function listRelativeFiles(dir) {
@@ -61,25 +61,13 @@ function main() {
     '.claude/agents',
     '.codex/agents',
     '.gemini/agents',
-    '.gemini/commands/p2a',
+    '.gemini/commands',
   ];
   for (const dir of mirrorDirs) {
     for (const found of listRelativeFiles(dir)) {
       if (!expectedSet.has(found)) {
         failures.push(`unexpected stale mirror file: ${found}`);
       }
-    }
-  }
-
-  const expectedHooks = new Set(['.claude/hooks/p2a-confine-workspace.mjs']);
-  for (const hook of expectedHooks) {
-    if (!existsSync(path.join(ROOT, hook))) {
-      failures.push(`missing Claude hook: ${hook}`);
-    }
-  }
-  for (const found of listRelativeFiles('.claude/hooks')) {
-    if (!expectedHooks.has(found)) {
-      failures.push(`unexpected file in .claude/hooks: ${found}`);
     }
   }
 

@@ -1,0 +1,6 @@
+description = "Plan, build, and finish development work with a checklist in .plan2agent/work.md."
+prompt = """
+Use the Plan2Agent p2a skill for the following request:
+
+{{args}}
+"""

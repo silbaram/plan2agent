@@ -1,92 +1,97 @@
 # Plan2Agent (`p2a`)
 
-**Minimal task tracking and session-resume harness for AI coding agents.**
+**One agent skill that keeps development work on a short checklist.**
 
-> Korean documentation: [README.ko-KR.md](README.ko-KR.md) · Docs index: [docs/README.md](docs/README.md)
+> 한국어: [README.ko-KR.md](README.ko-KR.md)
 
-Plan2Agent keeps AI-assisted development predictable without flooding your repository with generated documents:
+Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to install and no config file. While a piece of work is in progress, your project holds one file, `.plan2agent/work.md`, and it is deleted when the work is done.
 
-- **At most 2 files in `.plan2agent/`**: `config.json` (project verification settings) and `work.json` (current development state, removed on `p2a done`). **Zero auto-generated Markdown files.**
-- **One-time unified approval**: agree once on `goal`, `scope`, `non_goals`, `constraints`, and `tasks` (`p2a approve --quote "..."`) before coding begins, protected by `plan_sha256` drift detection.
-- **Real verification before `done`**: `p2a verify` executes the real test/lint/typecheck command and records `exit_code`, `git_head`, `worktree_fingerprint` (excluding `.plan2agent/`), and changed files. Editing product code after verification requires re-verification before `p2a task done`.
-- **Seamless session resume**: close and reopen your terminal or agent session at any point—`p2a next` reads `.plan2agent/work.json` alone and restores the exact active task, last verification failure, notes, and resume summary.
-- **Zero runtime dependencies**: Node.js `>=22.0.0` standard library only. Works across Codex, Claude Code, and Gemini CLI with optional read/handoff integration for BuildLore.
+## How it works
 
----
+1. You ask for development work, for example "add login".
+2. The agent reads the code and writes `.plan2agent/work.md`: the goal and a checklist of steps.
+3. It shows you the list and waits for your OK before changing anything else.
+4. It builds the steps in order and checks each one off as soon as it is developed.
+5. When every step is checked, it summarizes what changed and asks you to confirm. Once you do, it deletes the file, and you can start the next piece of work.
 
-## Quick Start
+If a session ends partway through, the next session reads `.plan2agent/work.md` and continues from the first unchecked step.
 
-```bash
-# 1. Install
-npm install -g plan2agent
+```markdown
+# Add login
 
-# 2. Initialize inside your repository (creates .plan2agent/config.json + minimal provider skills)
-p2a init --tools all
+## Goal
+- Users sign in with email and password; sessions last 7 days.
 
-# 3. Start a development item
-p2a next --idea "Add rate limiting to the login endpoint"
+## Tasks
+- [x] 1. Add the users table and password hashing
+- [x] 2. Add the POST /login endpoint
+- [ ] 3. Add the session middleware
+- [ ] 4. Add tests for failed logins
+
+## Notes
+- Error responses follow the existing { code, message } format.
 ```
 
-### Standard Workflow
+## Install
+
+Give your coding agent the repository address:
 
 ```text
-p2a next --idea "..."        # creates draft .plan2agent/work.json
-  -> inspect code & fill plan/tasks in work.json (or via p2a task add)
-  -> p2a approve --quote "..." # 1-time confirmation of goal, scope, constraints, and tasks
-  -> p2a task start T1
-  -> implement code
-  -> p2a verify --task T1      # runs real verify command & records fingerprint
-  -> p2a task done T1
-     (if session closes at any point, run `p2a next` in a fresh session to resume immediately)
-  -> p2a done                  # checks all tasks done+verified and removes .plan2agent/work.json
+Install Plan2Agent into this project: https://github.com/silbaram/plan2agent
 ```
 
----
+The agent reads this README and follows the steps below. You can also follow them yourself.
 
-## Files Created in Your Project
+### Installation steps
 
-```text
-.plan2agent/
-  config.json   # project_id, verify commands (test/lint/typecheck), optional buildlore config
-  work.json     # active development plan, tasks, verification, resume summary (deleted on `p2a done`)
-```
+1. Pick the tools to install for: the tool you are running in, plus any tool the project has a folder for (`.claude/` for Claude Code, `.codex/` for Codex, `.gemini/` for Gemini CLI). If `AGENTS.md` is the only sign of Codex, ask the user whether they use Codex, because other tools read that file too. Install for the tools you are sure of and ask about the rest.
+2. Clone this repository into a temporary folder outside the project:
 
-Provider assets installed by `p2a init --tools <codex,claude,gemini|all|none>`:
+   ```bash
+   git clone --depth 1 https://github.com/silbaram/plan2agent.git <temp-dir>
+   ```
 
-- Canonical skills (2): `.agents/skills/p2a-next/SKILL.md`, `.agents/skills/p2a-work/SKILL.md`
-- Canonical subagents (2): `.agents/agents/p2a-implementer.md`, `.agents/agents/p2a-reviewer.md`
-- Provider mirrors: `.claude/` (skills, agents, workspace confinement hook), `.codex/agents/`, `.gemini/` (agents + `next`/`work` commands).
+3. For each tool, copy these paths from the clone to the same paths in the project, creating folders as needed:
 
-No `PLAN2AGENT.md`, `status.md`, `entries/*.md`, or archive directories are created.
+   | Tool | Paths |
+   | --- | --- |
+   | Claude Code | `.claude/skills/p2a/`, `.claude/agents/p2a-implementer.md`, `.claude/agents/p2a-reviewer.md` |
+   | Codex | `.agents/skills/p2a/`, `.codex/agents/p2a-implementer.toml`, `.codex/agents/p2a-reviewer.toml` |
+   | Gemini CLI | `.agents/skills/p2a/`, `.gemini/agents/p2a-implementer.md`, `.gemini/agents/p2a-reviewer.md`, `.gemini/commands/p2a.toml` |
 
----
+   Codex and Gemini CLI share `.agents/skills/p2a/`. If a `p2a/` skill folder is already installed and holds files the new version doesn't have, list them and ask the user before deleting them.
+4. If a file already exists with different content, show the user the difference and ask before overwriting it. If they keep their file, install the rest and tell them the skill will use their file under that name (for example, their own `p2a-reviewer`).
+5. If the project has any of the 1.x files listed in [Upgrading from 1.x](#upgrading-from-1x), tell the user and ask whether to remove them as that section describes. Remove them only after they agree; the rest of the install doesn't wait for the answer.
+6. Delete the temporary clone. Don't create `.plan2agent/`; the skill creates it when work starts.
+7. Tell the user which files were installed or removed, and to start a new session so their tools pick up the new skill and subagents.
 
-## Core CLI Commands
+Asking again later updates an existing install the same way.
 
-| Command | Purpose |
-| --- | --- |
-| `p2a init [--tools codex,claude,gemini\|all\|none]` | Create `.plan2agent/config.json` (auto-detecting test/lint/typecheck commands) and install minimal provider assets |
-| `p2a next [--idea "<text>" \| --entry <path>] [--json]` | Inspect `work.json` and return the single next state/action (used for starting and resuming sessions) |
-| `p2a approve --quote "<user utterance>"` | Record one-time confirmation of the plan and bind `approval.plan_sha256` |
-| `p2a task <list\|add\|start\|note\|block\|unblock\|done>` | Manage tasks, dependencies, notes, and `resume.summary` |
-| `p2a verify [--task <id>] [--cmd "<command>"]` | Run the real verification command and store exit code, output tail, git HEAD, and worktree fingerprint |
-| `p2a done [--abort]` | Confirm all tasks are done & verified and delete `.plan2agent/work.json` (`--abort` discards incomplete work) |
-| `p2a validate` / `p2a doctor` | Validate `config.json` and `work.json` schemas, DAG integrity, and installed provider assets |
-| `p2a buildlore <status\|memory\|lookup\|search\|sync\|handoff>` | Optional BuildLore adapter (non-blocking; completely unused when disabled) |
+Without an agent, `npx skills add silbaram/plan2agent` installs the skill alone; copy the subagent files in the table yourself.
 
----
+## Use
 
-## Development & Verification
+Ask for development work as usual and the agent picks up the `p2a` skill. In Claude Code and Gemini CLI you can also start it directly with `/p2a <request>`.
+
+Two subagents come with it. The skill can hand a large step to `p2a-implementer` and ask `p2a-reviewer` to review the result.
+
+## Upgrading from 1.x
+
+Version 2 removes the `p2a` CLI. To clean up what 1.x left behind:
+
+1. If `.plan2agent/work.json` exists, 1.x work is still in progress. Finish it with `p2a done` or discard it with `p2a done --abort`. If the 1.x CLI is already gone, deleting the file discards the work.
+2. Delete what 1.x installed: `.plan2agent/config.json`, the `p2a-next` and `p2a-work` skill folders, `.gemini/commands/p2a/`, and `.claude/hooks/p2a-confine-workspace.mjs` with its entry under `hooks.PreToolUse` in `.claude/settings.json`, if there is one.
+3. If the 1.x CLI is installed globally, run `npm uninstall -g plan2agent`. This changes the machine, not just the project.
+
+## Development
+
+Edit only the sources in `.agents/`. The files in `.claude/`, `.codex/`, and `.gemini/` are generated from them. Requires Node.js 22 or later.
 
 ```bash
-npm run test:all
-npm pack --dry-run
+npm run sync   # regenerate .claude/, .codex/, and .gemini/ from .agents/
+npm test       # check that the generated files match .agents/ and nothing extra is present
 ```
 
-## Documentation
+## License
 
-- [Docs Index](docs/README.md)
-- [Quickstart](docs/quickstart.md)
-- [CLI Reference](docs/cli-reference.md)
-- [Harness Spec (`config.json` & `work.json`)](docs/harness-spec.md)
-- [Releasing](docs/releasing.md)
+[MIT](LICENSE)

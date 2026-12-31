@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Generate Plan2Agent v1 CLI mirrors (.claude, .codex, .gemini) from canonical .agents sources. */
+/** Generate Plan2Agent provider mirrors (.claude, .codex, .gemini) from canonical .agents sources. */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,23 +32,11 @@ const GEMINI_TIER_CONFIG = {
 };
 
 const GEMINI_COMMANDS = {
-  next: {
-    skill: 'p2a-next',
-    description: 'Check .plan2agent/work.json and show the single next Plan2Agent action.',
-    prompt: `Use the Plan2Agent p2a-next skill for the following input:
+  p2a: {
+    description: 'Plan, build, and finish development work with a checklist in .plan2agent/work.md.',
+    prompt: `Use the Plan2Agent p2a skill for the following request:
 
-{{args}}
-
-Treat p2a next --json as the decision authority.`,
-  },
-  work: {
-    skill: 'p2a-work',
-    description: 'Draft, approve, implement, verify, and resume tasks through .plan2agent/work.json.',
-    prompt: `Use the Plan2Agent p2a-work skill for the following context:
-
-{{args}}
-
-Keep all task and resume state in .plan2agent/work.json without creating extra Markdown docs.`,
+{{args}}`,
   },
 };
 
@@ -167,7 +155,7 @@ export function expectedMirrorFiles() {
   }
 
   for (const [cmd, spec] of Object.entries(GEMINI_COMMANDS)) {
-    outputs.set(path.join('.gemini', 'commands', 'p2a', `${cmd}.toml`), renderGeminiCommand(spec));
+    outputs.set(path.join('.gemini', 'commands', `${cmd}.toml`), renderGeminiCommand(spec));
   }
 
   return outputs;

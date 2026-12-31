@@ -1,33 +1,29 @@
 {
   "name": "plan2agent",
-  "version": "1.0.0",
-  "description": "Minimal task and session-resume development harness for AI coding agents.",
+  "version": "2.0.0",
+  "description": "A single agent skill that tracks development work as a short checklist in .plan2agent/work.md, for Claude Code, Codex, and Gemini CLI.",
   "license": "MIT",
   "keywords": [
     "ai-coding-agent",
-    "development-harness",
-    "task-tracking",
+    "agent-skill",
+    "task-checklist",
     "session-resume",
     "human-in-the-loop",
     "claude-code",
     "codex",
-    "gemini-cli",
-    "cli"
+    "gemini-cli"
   ],
   "type": "module",
-  "bin": {
-    "p2a": "scripts/p2a.mjs"
-  },
   "engines": {
     "node": ">=22.0.0"
   },
   "files": [
-    "scripts",
-    "schemas",
     ".agents",
-    ".claude",
-    ".codex",
-    ".gemini"
+    ".claude/skills",
+    ".claude/agents",
+    ".codex/agents",
+    ".gemini/agents",
+    ".gemini/commands"
   ],
   "repository": {
     "type": "git",
@@ -38,9 +34,7 @@
     "url": "https://github.com/silbaram/plan2agent/issues"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
-    "check:parity": "node scripts/check_cli_parity.mjs",
-    "sync:assets": "node scripts/sync_cli_assets.mjs",
-    "test:all": "npm test && npm run check:parity"
+    "sync": "node scripts/sync_cli_assets.mjs",
+    "test": "node scripts/check_cli_parity.mjs"
   }
 }

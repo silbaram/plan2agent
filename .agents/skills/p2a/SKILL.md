@@ -1,0 +1,49 @@
+---
+name: p2a
+description: Use when starting, resuming, or finishing development work in a project. Plans the work as a short checklist in .plan2agent/work.md, confirms it with the user before building, checks off each step as it is built, and deletes the file once the user confirms the work is complete.
+---
+
+# Plan2Agent
+
+Track one piece of development work at a time in `.plan2agent/work.md`: a short note on what is being built and a checklist of steps. The file exists only while that work is in progress.
+
+## Start or resume
+
+- If `.plan2agent/work.md` exists, read it and continue from the first unchecked step.
+- If the user asks for something new while that work is unfinished, ask whether to finish it first or discard it (delete the file).
+- Questions, reviews, and explanations don't need a work file.
+
+## Plan
+
+1. Read the relevant code first so the steps match the real codebase.
+2. Write `.plan2agent/work.md` in the user's language:
+
+   ```markdown
+   # <topic>
+
+   ## Goal
+   - What is being built and why, in 1-3 lines.
+
+   ## Tasks
+   - [ ] 1. <step>
+   - [ ] 2. <step>
+
+   ## Notes
+   - Facts or decisions the next session needs.
+   ```
+
+   Break the topic into steps that each end with something working. Keep the file short; leave out what the code and git history already record.
+3. Show the goal and steps to the user and ask them to confirm. Don't change any other file until they do. If they ask for changes, update the file and ask again.
+
+## Build
+
+- Work through the steps in order. As soon as a step is developed, change its `- [ ]` to `- [x]`, so the file always shows where the work stands.
+- Add a line under `## Notes` when you learn something a later session would need.
+- If the goal has to change or a step has to be added, update the file and tell the user before going on.
+- For a large step you can hand the implementation to the `p2a-implementer` subagent and ask `p2a-reviewer` to review the result. You check off the step, not the subagent.
+
+## Finish
+
+1. When every step is checked, summarize what was built and which files changed, and ask the user to confirm the work is complete.
+2. Once they confirm, delete `.plan2agent/work.md`, and `.plan2agent/` if it is now empty. The history stays in git.
+3. The next request starts a new work file.
