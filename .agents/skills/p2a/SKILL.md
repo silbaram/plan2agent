@@ -7,6 +7,8 @@ description: Use when starting, resuming, or finishing development work in a pro
 
 Track one piece of development work at a time in `.plan2agent/work.md`: a short note on what is being built and a checklist of steps. Temporary files made along the way go in `.plan2agent/artifacts/`. Both exist only while that work is in progress.
 
+Keep what you tell the user short and plain: the point first, then a few short bullets. Mention process details and check output only if the user asks. When you need a decision, end with one clear question.
+
 ## Start or resume
 
 - If `.plan2agent/work.md` exists, read it and continue from the first unchecked step.
@@ -45,6 +47,6 @@ Track one piece of development work at a time in `.plan2agent/work.md`: a short 
 
 ## Finish
 
-1. When every step is checked, summarize what was built, which files changed, and what is in `.plan2agent/artifacts/`, and ask the user to confirm the work is complete.
+1. When every step is checked, tell the user in a few short lines what was built, the main files changed, and what is in `.plan2agent/artifacts/`, and ask them to confirm the work is complete.
 2. Once they confirm, move anything they want to keep out of `.plan2agent/artifacts/` to where they say. Then delete `.plan2agent/work.md` and `.plan2agent/artifacts/`, and `.plan2agent/` if it is now empty. The history stays in git.
 3. The next request starts a new work file.
