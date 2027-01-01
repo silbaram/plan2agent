@@ -22,3 +22,6 @@ __pycache__/
 # JavaScript dependencies & build output
 node_modules/
 .vite/
+
+# Claude Code local settings
+.claude/settings.local.json

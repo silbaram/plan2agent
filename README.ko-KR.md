@@ -1,93 +1,99 @@
 # Plan2Agent (`p2a`)
 
-**AI 코딩 에이전트를 위한 최소 태스크 관리 및 세션 재개 하네스**
+**개발 작업을 짧은 체크리스트로 관리하는 에이전트 스킬 하나**
 
-> English README: [README.md](README.md) · 문서 홈: [docs/README.md](docs/README.md)
+> English: [README.md](README.md)
 
-Plan2Agent는 저장소에 수많은 문서를 쌓지 않으면서도, 하나의 개발 작업에서 태스크를 관리하고 세션이 꺼졌다 다시 켜져도 중단 지점부터 바로 이어서 개발할 수 있게 돕습니다.
+Plan2Agent는 Claude Code, Codex, Gemini CLI용 스킬입니다. 설치할 CLI도, 설정 파일도 없습니다. 작업이 진행되는 동안에만 프로젝트에 `.plan2agent/work.md`와 임시 파일 폴더 `.plan2agent/artifacts/`가 생기고, 작업이 끝나면 둘 다 삭제됩니다. 정책이나 결정처럼 다음 작업에도 필요한 메모는 동의를 받아 `.plan2agent/notes.md`에 남깁니다.
 
-- **프로젝트 상태 파일 최대 2개**: `.plan2agent/config.json`(검증 명령·설정)과 `.plan2agent/work.json`(현재 진행 중인 개발 상태, `p2a done` 시 삭제). **자동 생성 Markdown 파일 0개.**
-- **1회 통합 확인**: 개발 시작 전 목표·범위·비범위·제약·태스크 목록을 한 번에 확인(`p2a approve --quote "..."`)하고, 승인된 계획 해시(`plan_sha256`)로 무단 변경을 차단합니다.
-- **실제 명령 기반 검증**: `p2a verify`가 실제 테스트/린트/타입체크 명령을 실행해 종료 코드, Git HEAD, 워킹트리 지문(`.plan2agent/` 제외), 변경 파일을 기록합니다. 검증 통과 후 코드를 다시 수정하면 재검증 없이 `done` 처리할 수 없습니다.
-- **끊김 없는 세션 재개**: 터미널이나 에이전트 세션이 언제 종료되어도 새 세션에서 `p2a next`만 실행하면 `work.json` 1개를 읽어 진행 중 태스크·마지막 검증 결과·메모·재개 요약을 그대로 복원합니다.
-- **외부 의존성 0개**: Node.js `>=22.0.0` 표준 라이브러리만 사용합니다. Codex, Claude Code, Gemini CLI를 지원하며 BuildLore는 선택적으로 연동합니다.
+## 동작 방식
 
----
+1. "로그인 기능 추가해줘"처럼 개발 작업을 요청합니다.
+2. 에이전트가 코드를 읽고 `.plan2agent/work.md`에 목표와 단계별 체크리스트를 씁니다. 요청이 애매하면 먼저 몇 가지를 묻습니다. 질문마다 선택지와, 각 선택지를 고르면 무엇이 바뀌는지를 함께 보여줍니다.
+3. 목록을 보여주고 확인을 받을 때까지 다른 파일은 건드리지 않습니다.
+4. 단계를 순서대로 개발하고, 한 단계가 끝날 때마다 바로 체크합니다. 그 사이에 만드는 테스트용 스크립트나 로그 같은 임시 파일은 git이 무시하는 `.plan2agent/artifacts/`에 둡니다.
+5. 모든 단계가 체크되면 바뀐 내용과 `.plan2agent/artifacts/`에 든 파일을 요약하고 완료 확인을 받습니다. 남기고 싶은 임시 파일이 있으면 그때 말하면 됩니다. 남길 만한 메모도 제안하는데, 이 메모는 `.plan2agent/notes.md`에 쌓이고 다음 작업 전에 에이전트가 읽습니다. 확인하면 `work.md`와 임시 파일 폴더를 지우고, 다음 작업을 시작할 수 있습니다.
 
-## 빠른 시작
+한두 단계짜리 작은 수정은 작업 파일 없이 바로 고칩니다. 큰 작업은 덩어리로 나눕니다. 체크리스트에는 지금 덩어리만 쓰고 나머지는 `## Next`에 적어 두었다가, 한 덩어리가 끝나면 다음 덩어리로 넘어갑니다.
 
-```bash
-# 1. 설치
-npm install -g plan2agent
+중간에 세션이 끊겨도 다음 세션이 `.plan2agent/work.md`를 읽고 체크되지 않은 첫 단계부터 이어서 진행합니다.
 
-# 2. 프로젝트 초기화 (.plan2agent/config.json + 최소 스킬/에이전트 설치)
-p2a init --tools all
+```markdown
+# 로그인 기능 추가
 
-# 3. 개발 작업 시작
-p2a next --idea "로그인 API에 요청 횟수 제한 추가"
+## 목표
+- 이메일과 비밀번호로 로그인하고, 세션은 7일 동안 유지한다.
+
+## 작업
+- [x] 1. users 테이블과 비밀번호 해시 추가
+- [x] 2. POST /login 엔드포인트 추가
+- [ ] 3. 세션 미들웨어 추가
+- [ ] 4. 로그인 실패 테스트 추가
+
+## 메모
+- 에러 응답은 기존 { code, message } 형식을 따른다.
 ```
 
-### 기본 개발 흐름
+## 설치
+
+코딩 에이전트에게 저장소 주소를 주면 됩니다.
 
 ```text
-p2a next --idea "..."         # .plan2agent/work.json 초안 생성
-  -> 코드 파악 및 태스크 정리 (work.json 또는 p2a task add)
-  -> p2a approve --quote "..."  # 목표·범위·제약·태스크 1회 통합 확인
-  -> p2a task start T1
-  -> 코드 구현
-  -> p2a verify --task T1       # 실제 검증 명령 실행 및 결과 기록
-  -> p2a task done T1
-     (중간에 세션이 종료되어도 새 세션에서 `p2a next`로 즉시 이어서 진행)
-  -> p2a done                   # 모든 태스크 완료 확인 후 .plan2agent/work.json 정리
+이 프로젝트에 Plan2Agent를 설치해줘: https://github.com/silbaram/plan2agent
 ```
 
----
+에이전트가 README를 읽고 아래 순서대로 설치합니다. 직접 따라 해도 됩니다.
 
-## 타겟 프로젝트에 생기는 파일
+### 설치 순서
 
-```text
-.plan2agent/
-  config.json   # project_id, 검증 명령(test/lint/typecheck), 선택적 BuildLore 설정
-  work.json     # 현재 개발의 목표·승인·태스크·검증·재개 요약 (`p2a done` 시 삭제)
-```
+1. 설치할 도구를 정합니다. 지금 실행 중인 도구와, 프로젝트에 폴더가 있는 도구(`.claude/`는 Claude Code, `.codex/`는 Codex, `.gemini/`는 Gemini CLI)가 대상입니다. Codex의 흔적이 `AGENTS.md`뿐이면 Codex를 쓰는지 사용자에게 묻습니다. 이 파일은 다른 도구도 읽기 때문입니다. 확실한 도구는 먼저 설치하고 나머지만 묻습니다.
+2. 프로젝트 밖의 임시 폴더에 이 저장소를 clone합니다.
 
-`p2a init --tools <codex,claude,gemini|all|none>`로 설치되는 프로바이더 자산:
+   ```bash
+   git clone --depth 1 https://github.com/silbaram/plan2agent.git <임시-폴더>
+   ```
 
-- 핵심 스킬 2개: `.agents/skills/p2a-next/SKILL.md`, `.agents/skills/p2a-work/SKILL.md`
-- 서브에이전트 2개: `.agents/agents/p2a-implementer.md`, `.agents/agents/p2a-reviewer.md`
-- 프로바이더 미러: `.claude/`(스킬·에이전트·워크스페이스 훅), `.codex/agents/`, `.gemini/`(에이전트·`next`/`work` 명령)
+3. 도구별로 아래 경로를 clone에서 프로젝트의 같은 경로로 복사합니다. 폴더가 없으면 만듭니다.
 
-`PLAN2AGENT.md`, `status.md`, `entries/*.md` 같은 자동 생성 마크다운이나 로컬 아카이브 폴더는 만들지 않습니다.
+   | 도구 | 경로 |
+   | --- | --- |
+   | Claude Code | `.claude/skills/p2a/` |
+   | Codex | `.agents/skills/p2a/` |
+   | Gemini CLI | `.agents/skills/p2a/`, `.gemini/commands/p2a.toml` |
 
----
+   `.agents/skills/p2a/`는 Codex와 Gemini CLI가 함께 씁니다. 이미 설치된 `p2a/` 스킬 폴더에 새 버전에는 없는 파일이 있으면, 그 목록을 보여주고 지울지 사용자에게 묻습니다.
+4. 같은 경로에 내용이 다른 파일이 이미 있으면, 차이를 보여주고 덮어쓸지 사용자에게 묻습니다. 사용자가 자기 파일을 유지하면 그 파일은 두고 나머지만 설치한 뒤, 어떤 파일을 유지했는지 알려줍니다.
+5. 프로젝트에 [1.x에서 옮겨오기](#1x에서-옮겨오기)에 나온 1.x 파일이 하나라도 있으면 사용자에게 알리고, 그 섹션대로 정리할지 묻습니다. 동의를 받은 뒤에만 지웁니다. 나머지 설치는 답을 기다리지 않고 진행합니다.
+6. 임시 clone을 지웁니다. `.plan2agent/`는 만들지 않습니다. 작업을 시작할 때 스킬이 만듭니다.
+7. 설치하거나 지운 파일을 알려주고, 새 스킬이 인식되도록 새 세션을 시작하라고 안내합니다.
 
-## 주요 CLI 명령
+나중에 같은 요청을 다시 하면 같은 방식으로 기존 설치를 최신 버전으로 바꿉니다.
 
-| 명령 | 역할 |
-| --- | --- |
-| `p2a init [--tools codex,claude,gemini\|all\|none]` | `.plan2agent/config.json` 생성(검증 명령 자동 감지) 및 최소 프로바이더 자산 설치 |
-| `p2a next [--idea "<요청>" \| --entry <경로>] [--json]` | `work.json`을 읽어 현재 상태와 다음 행동 1개를 반환 (시작·세션 재개 공용) |
-| `p2a approve --quote "<사용자 발화>"` | 계획을 1회 통합 승인하고 `approval.plan_sha256` 고정 |
-| `p2a task <list\|add\|start\|note\|block\|unblock\|done>` | 태스크 추가, 의존성 관리, 진행·차단 전환, 메모 및 재개 요약 기록 |
-| `p2a verify [--task <id>] [--cmd "<명령>"]` | 실제 검증 명령 실행 후 exit code, 출력 tail, git HEAD, 변경 파일 기록 |
-| `p2a done [--abort]` | 모든 태스크 완료·검증 확인 후 `.plan2agent/work.json` 삭제 (`--abort`는 미완료 작업 폐기) |
-| `p2a validate` / `p2a doctor` | `config.json`·`work.json` 스키마, DAG 무결성, 프로바이더 자산 진단 |
-| `p2a buildlore <status\|memory\|lookup\|search\|sync\|handoff>` | *(선택)* BuildLore 읽기·단방향 전달 어댑터 (미설정 시 영향 없음) |
+에이전트 없이 `npx skills add silbaram/plan2agent`로도 스킬을 설치할 수 있습니다. 다만 Gemini CLI의 `/p2a` 명령은 추가되지 않고 1.x 파일도 정리되지 않습니다. 명령이 필요하면 이 저장소의 `.gemini/commands/p2a.toml`을 직접 복사합니다.
 
----
+## 사용
 
-## 개발 및 테스트
+평소처럼 개발 작업을 요청하면 에이전트가 `p2a` 스킬을 사용합니다. Claude Code와 Gemini CLI에서는 `/p2a <요청>`으로 직접 시작할 수도 있습니다.
+
+큰 단계는 에이전트가 새 서브에이전트나 도구의 리뷰 기능에 목표 기준 리뷰를 맡길 수 있습니다.
+
+## 1.x에서 옮겨오기
+
+버전 2에서는 `p2a` CLI와 서브에이전트가 없어졌습니다. 1.x가 남긴 것은 이렇게 정리합니다.
+
+1. `.plan2agent/work.json`이 있으면 1.x 작업이 아직 진행 중입니다. `p2a done`으로 끝내거나 `p2a done --abort`로 버립니다. 1.x CLI가 이미 없으면 이 파일을 지우는 것으로 작업을 버립니다.
+2. 1.x가 설치한 파일을 지웁니다: `.plan2agent/config.json`, `p2a-next`·`p2a-work` 스킬 폴더, `.agents/agents/`·`.claude/agents/`·`.codex/agents/`·`.gemini/agents/` 안의 `p2a-implementer`·`p2a-reviewer` 파일, `.gemini/commands/p2a/`, `.claude/hooks/p2a-confine-workspace.mjs`, 그리고 `.claude/settings.json`에 `hooks.PreToolUse` 항목이 있으면 그 항목.
+3. 1.x CLI를 전역으로 설치했다면 `npm uninstall -g plan2agent`를 실행합니다. 이 명령은 프로젝트가 아니라 컴퓨터 전체에 적용됩니다.
+
+## 개발
+
+스킬은 `.agents/skills/p2a/SKILL.md`에서만 수정합니다. `.claude/skills/p2a/`는 여기서 생성되는 사본이고, Gemini CLI의 `.gemini/commands/p2a.toml`도 `scripts/sync_cli_assets.mjs`가 만듭니다. Node.js 22 이상이 필요합니다.
 
 ```bash
-npm run test:all
-npm pack --dry-run
+npm run sync   # .claude/skills/와 .gemini/commands/ 재생성
+npm test       # 생성된 파일이 최신인지, 남는 파일이 없는지 검사
 ```
 
-## 문서 목록
+## 라이선스
 
-- [문서 홈](docs/README.md)
-- [빠른 시작 가이드](docs/quickstart.md)
-- [CLI 레퍼런스](docs/cli-reference.md)
-- [하네스 스펙 (`config.json` · `work.json`)](docs/harness-spec.md)
-- [릴리스 절차](docs/releasing.md)
-- [v1.0 경량화 재설계 기록](docs/harness-slimming-transition-plan.md)
+[MIT](LICENSE)

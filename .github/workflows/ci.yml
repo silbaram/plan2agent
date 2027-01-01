@@ -13,30 +13,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-matrix:
-    name: Node.js ${{ matrix.node }} (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-        node:
-          - 22
-          - 24
-        include:
-          - os: macos-latest
-            node: 24
-          - os: windows-latest
-            node: 24
+  parity:
+    name: Provider mirrors in sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-      - name: Set up Node.js ${{ matrix.node }}
+      - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node }}
+          node-version-file: .nvmrc
           package-manager-cache: false
-      - name: Run v1.0 test and parity suite
-        run: npm run test:all
+      - name: Check that provider mirrors match .agents
+        run: npm test
