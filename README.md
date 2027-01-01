@@ -4,15 +4,15 @@
 
 > 한국어: [README.ko-KR.md](README.ko-KR.md)
 
-Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to install and no config file. While a piece of work is in progress, your project holds one file, `.plan2agent/work.md`, and it is deleted when the work is done.
+Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to install and no config file. While a piece of work is in progress, your project holds `.plan2agent/work.md` and a folder for temporary files, `.plan2agent/artifacts/`. Both are deleted when the work is done.
 
 ## How it works
 
 1. You ask for development work, for example "add login".
 2. The agent reads the code and writes `.plan2agent/work.md`: the goal and a checklist of steps.
 3. It shows you the list and waits for your OK before changing anything else.
-4. It builds the steps in order and checks each one off as soon as it is developed.
-5. When every step is checked, it summarizes what changed and asks you to confirm. Once you do, it deletes the file, and you can start the next piece of work.
+4. It builds the steps in order and checks each one off as soon as it is developed. Temporary files it makes along the way, such as scratch test scripts and logs, go in `.plan2agent/artifacts/`, which git ignores.
+5. When every step is checked, it summarizes what changed and what is in `.plan2agent/artifacts/`, and asks you to confirm. You can keep anything from that folder first. Then it deletes `work.md` and the folder, and you can start the next piece of work.
 
 If a session ends partway through, the next session reads `.plan2agent/work.md` and continues from the first unchecked step.
 

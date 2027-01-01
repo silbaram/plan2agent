@@ -5,12 +5,12 @@ description: Use when starting, resuming, or finishing development work in a pro
 
 # Plan2Agent
 
-Track one piece of development work at a time in `.plan2agent/work.md`: a short note on what is being built and a checklist of steps. The file exists only while that work is in progress.
+Track one piece of development work at a time in `.plan2agent/work.md`: a short note on what is being built and a checklist of steps. Temporary files made along the way go in `.plan2agent/artifacts/`. Both exist only while that work is in progress.
 
 ## Start or resume
 
 - If `.plan2agent/work.md` exists, read it and continue from the first unchecked step.
-- If the user asks for something new while that work is unfinished, ask whether to finish it first or discard it (delete the file).
+- If the user asks for something new while that work is unfinished, ask whether to finish it first or discard it (delete `.plan2agent/work.md` and `.plan2agent/artifacts/`).
 - Questions, reviews, and explanations don't need a work file.
 
 ## Plan
@@ -39,11 +39,12 @@ Track one piece of development work at a time in `.plan2agent/work.md`: a short 
 
 - Work through the steps in order. As soon as a step is developed, change its `- [ ]` to `- [x]`, so the file always shows where the work stands.
 - Add a line under `## Notes` when you learn something a later session would need.
+- Put temporary files you make while developing, such as scratch test scripts, sample data, logs, and output, in `.plan2agent/artifacts/` and nowhere else in the project. When you create that folder, add a `.gitignore` inside it containing `*`, so none of it gets committed. Code and tests that belong in the project go in their usual place.
 - If the goal has to change or a step has to be added, update the file and tell the user before going on.
 - For a large step you can hand the implementation to the `p2a-implementer` subagent and ask `p2a-reviewer` to review the result. You check off the step, not the subagent.
 
 ## Finish
 
-1. When every step is checked, summarize what was built and which files changed, and ask the user to confirm the work is complete.
-2. Once they confirm, delete `.plan2agent/work.md`, and `.plan2agent/` if it is now empty. The history stays in git.
+1. When every step is checked, summarize what was built, which files changed, and what is in `.plan2agent/artifacts/`, and ask the user to confirm the work is complete.
+2. Once they confirm, move anything they want to keep out of `.plan2agent/artifacts/` to where they say. Then delete `.plan2agent/work.md` and `.plan2agent/artifacts/`, and `.plan2agent/` if it is now empty. The history stays in git.
 3. The next request starts a new work file.

@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Plan2Agent is now one agent skill, `p2a`, that tracks work in `.plan2agent/work.md`: a short goal and a checklist of steps. The agent shows the list for confirmation before building, checks off each step as soon as it is developed, and deletes the file after the user confirms the work is complete.
 - Merge the `p2a-next` and `p2a-work` skills into `p2a`, and replace the Gemini CLI commands `/p2a:next` and `/p2a:work` with `/p2a`.
 - Update the `p2a-implementer` and `p2a-reviewer` subagents to work from `.plan2agent/work.md`.
+- Keep temporary files made during development, such as scratch test scripts, sample data, and logs, in `.plan2agent/artifacts/`. The folder ignores itself in git and is deleted together with `work.md` once the user confirms the work is complete.
 - Install by giving your coding agent the repository address: the README lists the steps it follows to copy the skill and subagents for each tool. `npx skills add silbaram/plan2agent` installs the skill alone.
 - `npm test` now runs the provider mirror parity check, and CI runs it in a single job.
 - Limit the npm `files` list to the skill and agent folders and ignore `.claude/settings.local.json`, so local Claude Code settings can't be committed or packed.
