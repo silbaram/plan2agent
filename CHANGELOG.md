@@ -12,21 +12,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Plan2Agent is now one agent skill, `p2a`, that tracks work in `.plan2agent/work.md`: a short goal and a checklist of steps. The agent shows the list for confirmation before building, checks off each step as soon as it is developed, and deletes the file after the user confirms the work is complete.
 - Merge the `p2a-next` and `p2a-work` skills into `p2a`, and replace the Gemini CLI commands `/p2a:next` and `/p2a:work` with `/p2a`.
-- Update the `p2a-implementer` and `p2a-reviewer` subagents to work from `.plan2agent/work.md`.
 - Keep temporary files made during development, such as scratch test scripts, sample data, and logs, in `.plan2agent/artifacts/`. The folder ignores itself in git and is deleted together with `work.md` once the user confirms the work is complete.
-- Install by giving your coding agent the repository address: the README lists the steps it follows to copy the skill and subagents for each tool. `npx skills add silbaram/plan2agent` installs the skill alone.
+- Install by giving your coding agent the repository address: the README lists the steps it follows to copy the skill for each tool. `npx skills add silbaram/plan2agent` also installs the skill, without Gemini CLI's `/p2a` command.
 - `npm test` now runs the provider mirror parity check, and CI runs it in a single job.
-- Limit the npm `files` list to the skill and agent folders and ignore `.claude/settings.local.json`, so local Claude Code settings can't be committed or packed.
+- Limit the npm `files` list to the skill folders and the Gemini CLI command, and ignore `.claude/settings.local.json`, so local Claude Code settings can't be committed or packed.
 
 ### Removed
 
 - Remove the `p2a` CLI and all of its commands (`init`, `next`, `approve`, `task`, `verify`, `done`, `validate`, `doctor`, `buildlore`), along with `.plan2agent/config.json`, `.plan2agent/work.json`, their JSON schemas, plan-hash approval, and recorded verification.
+- Remove the `p2a-implementer` and `p2a-reviewer` subagents. For a large step, the skill can ask a fresh subagent or the tool's own review command to review the change against the goal.
 - Remove the Claude Code workspace confinement hook and the BuildLore adapter.
 - Remove `docs/`; the READMEs now cover installation and use.
 
 ### Compatibility and migration
 
-- **Breaking change**: there is no CLI to install. Finish or discard in-flight 1.x work with `p2a done` or `p2a done --abort`, then follow "Upgrading from 1.x" in the README.
+- **Breaking change**: there is no CLI and there are no subagents to install. Finish or discard in-flight 1.x work with `p2a done` or `p2a done --abort`, then follow "Upgrading from 1.x" in the README.
 
 ## [1.0.0] - 2026-11-27
 

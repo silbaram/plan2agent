@@ -18,11 +18,8 @@
     "node": ">=22.0.0"
   },
   "files": [
-    ".agents",
+    ".agents/skills",
     ".claude/skills",
-    ".claude/agents",
-    ".codex/agents",
-    ".gemini/agents",
     ".gemini/commands"
   ],
   "repository": {

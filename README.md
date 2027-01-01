@@ -55,41 +55,41 @@ The agent reads this README and follows the steps below. You can also follow the
 
    | Tool | Paths |
    | --- | --- |
-   | Claude Code | `.claude/skills/p2a/`, `.claude/agents/p2a-implementer.md`, `.claude/agents/p2a-reviewer.md` |
-   | Codex | `.agents/skills/p2a/`, `.codex/agents/p2a-implementer.toml`, `.codex/agents/p2a-reviewer.toml` |
-   | Gemini CLI | `.agents/skills/p2a/`, `.gemini/agents/p2a-implementer.md`, `.gemini/agents/p2a-reviewer.md`, `.gemini/commands/p2a.toml` |
+   | Claude Code | `.claude/skills/p2a/` |
+   | Codex | `.agents/skills/p2a/` |
+   | Gemini CLI | `.agents/skills/p2a/`, `.gemini/commands/p2a.toml` |
 
    Codex and Gemini CLI share `.agents/skills/p2a/`. If a `p2a/` skill folder is already installed and holds files the new version doesn't have, list them and ask the user before deleting them.
-4. If a file already exists with different content, show the user the difference and ask before overwriting it. If they keep their file, install the rest and tell them the skill will use their file under that name (for example, their own `p2a-reviewer`).
+4. If a file already exists with different content, show the user the difference and ask before overwriting it. If they keep their file, leave it, install the rest, and tell them which files were kept.
 5. If the project has any of the 1.x files listed in [Upgrading from 1.x](#upgrading-from-1x), tell the user and ask whether to remove them as that section describes. Remove them only after they agree; the rest of the install doesn't wait for the answer.
 6. Delete the temporary clone. Don't create `.plan2agent/`; the skill creates it when work starts.
-7. Tell the user which files were installed or removed, and to start a new session so their tools pick up the new skill and subagents.
+7. Tell the user which files were installed or removed, and to start a new session so their tools pick up the new skill.
 
 Asking again later updates an existing install the same way.
 
-Without an agent, `npx skills add silbaram/plan2agent` installs the skill alone; copy the subagent files in the table yourself.
+Without an agent, `npx skills add silbaram/plan2agent` installs the skill too. It doesn't add Gemini CLI's `/p2a` command or clean up 1.x files; copy `.gemini/commands/p2a.toml` from this repository if you want the command.
 
 ## Use
 
 Ask for development work as usual and the agent picks up the `p2a` skill. In Claude Code and Gemini CLI you can also start it directly with `/p2a <request>`.
 
-Two subagents come with it. The skill can hand a large step to `p2a-implementer` and ask `p2a-reviewer` to review the result.
+For a large step, the agent can ask a fresh subagent, or your tool's own review command, to review the change against the goal.
 
 ## Upgrading from 1.x
 
-Version 2 removes the `p2a` CLI. To clean up what 1.x left behind:
+Version 2 removes the `p2a` CLI and the subagents. To clean up what 1.x left behind:
 
 1. If `.plan2agent/work.json` exists, 1.x work is still in progress. Finish it with `p2a done` or discard it with `p2a done --abort`. If the 1.x CLI is already gone, deleting the file discards the work.
-2. Delete what 1.x installed: `.plan2agent/config.json`, the `p2a-next` and `p2a-work` skill folders, `.gemini/commands/p2a/`, and `.claude/hooks/p2a-confine-workspace.mjs` with its entry under `hooks.PreToolUse` in `.claude/settings.json`, if there is one.
+2. Delete what 1.x installed: `.plan2agent/config.json`; the `p2a-next` and `p2a-work` skill folders; the `p2a-implementer` and `p2a-reviewer` files in `.agents/agents/`, `.claude/agents/`, `.codex/agents/`, and `.gemini/agents/`; `.gemini/commands/p2a/`; and `.claude/hooks/p2a-confine-workspace.mjs` with its entry under `hooks.PreToolUse` in `.claude/settings.json`, if there is one.
 3. If the 1.x CLI is installed globally, run `npm uninstall -g plan2agent`. This changes the machine, not just the project.
 
 ## Development
 
-Edit only the sources in `.agents/`. The files in `.claude/`, `.codex/`, and `.gemini/` are generated from them. Requires Node.js 22 or later.
+Edit the skill only in `.agents/skills/p2a/SKILL.md`. `.claude/skills/p2a/` is a generated copy, and `scripts/sync_cli_assets.mjs` also writes Gemini CLI's `.gemini/commands/p2a.toml`. Requires Node.js 22 or later.
 
 ```bash
-npm run sync   # regenerate .claude/, .codex/, and .gemini/ from .agents/
-npm test       # check that the generated files match .agents/ and nothing extra is present
+npm run sync   # regenerate .claude/skills/ and .gemini/commands/
+npm test       # check that the generated files are current and nothing extra is present
 ```
 
 ## License

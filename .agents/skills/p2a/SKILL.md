@@ -41,7 +41,7 @@ Track one piece of development work at a time in `.plan2agent/work.md`: a short 
 - Add a line under `## Notes` when you learn something a later session would need.
 - Put temporary files you make while developing, such as scratch test scripts, sample data, logs, and output, in `.plan2agent/artifacts/` and nowhere else in the project. When you create that folder, add a `.gitignore` inside it containing `*`, so none of it gets committed. Code and tests that belong in the project go in their usual place.
 - If the goal has to change or a step has to be added, update the file and tell the user before going on.
-- For a large step you can hand the implementation to the `p2a-implementer` subagent and ask `p2a-reviewer` to review the result. You check off the step, not the subagent.
+- For a large step you can ask a fresh subagent, or your tool's own review command, to review the change against the Goal and that step without editing anything. You check off the step, not the reviewer.
 
 ## Finish
 
