@@ -4,7 +4,7 @@
 
 > 한국어: [README.ko-KR.md](README.ko-KR.md)
 
-Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to install and no config file. While a piece of work is in progress, your project holds `.plan2agent/work.md` and a folder for temporary files, `.plan2agent/artifacts/`. Both are deleted when the work is done.
+Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to install and no config file. While a piece of work is in progress, your project holds `.plan2agent/work.md` and a folder for temporary files, `.plan2agent/artifacts/`. Both are deleted when the work is done. Notes later work needs, such as policies and decisions, are kept in `.plan2agent/notes.md` with your OK.
 
 ## How it works
 
@@ -12,9 +12,9 @@ Plan2Agent is a skill for Claude Code, Codex, and Gemini CLI. There is no CLI to
 2. The agent reads the code and writes `.plan2agent/work.md`: the goal and a checklist of steps. If your request is unclear, it first asks a few questions, each with options and what each option would change.
 3. It shows you the list and waits for your OK before changing anything else.
 4. It builds the steps in order and checks each one off as soon as it is developed. Temporary files it makes along the way, such as scratch test scripts and logs, go in `.plan2agent/artifacts/`, which git ignores.
-5. When every step is checked, it summarizes what changed and what is in `.plan2agent/artifacts/`, and asks you to confirm. You can keep anything from that folder first. Then it deletes `work.md` and the folder, and you can start the next piece of work.
+5. When every step is checked, it summarizes what changed and what is in `.plan2agent/artifacts/`, and asks you to confirm. You can keep anything from that folder first. It also suggests notes worth keeping in `.plan2agent/notes.md`, which the agent reads before later work. Then it deletes `work.md` and the folder, and you can start the next piece of work.
 
-Large work is split into parts. The checklist holds only the current part; the rest wait under `## Next`, and the agent moves on to the next part when one is done.
+Small changes of one or two steps are made directly, without a work file. Large work is split into parts. The checklist holds only the current part; the rest wait under `## Next`, and the agent moves on to the next part when one is done.
 
 If a session ends partway through, the next session reads `.plan2agent/work.md` and continues from the first unchecked step.
 
