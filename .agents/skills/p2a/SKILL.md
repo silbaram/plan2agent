@@ -7,18 +7,19 @@ description: Use when starting, resuming, or finishing development work in a pro
 
 Track one piece of development work at a time in `.plan2agent/work.md`: a short note on what is being built and a checklist of steps. Temporary files made along the way go in `.plan2agent/artifacts/`. Both exist only while that work is in progress.
 
-Keep what you tell the user short and plain: the point first, then a few short bullets. Mention process details and check output only if the user asks. When you need a decision, end with one clear question.
+Keep what you tell the user short and plain: the point first, then a few short bullets. Mention process details and check output only if the user asks. When you need a decision, put your questions at the end.
 
 ## Start or resume
 
-- If `.plan2agent/work.md` exists, read it and continue from the first unchecked step.
-- If the user asks for something new while that work is unfinished, ask whether to finish it first or discard it (delete `.plan2agent/work.md` and `.plan2agent/artifacts/`).
+- If `.plan2agent/work.md` exists, read it and continue from the first unchecked step. If no step is checked yet, the plan may not have been confirmed: show it and ask the user to confirm before building. If the file holds only parts under `## Next`, ask whether to start the next part.
+- If the user asks for something new while that work is unfinished, ask whether to finish it first or discard it (delete `.plan2agent/work.md` and `.plan2agent/artifacts/`). If only parts under `## Next` are left, they can also do the new work first: plan it and carry those parts over under its `## Next`.
 - Questions, reviews, and explanations don't need a work file.
 
 ## Plan
 
 1. Read the relevant code first so the steps match the real codebase.
-2. Write `.plan2agent/work.md` in the user's language:
+2. If the request is unclear, ask 1-3 short questions before writing the plan. For each, give two or three options, say how each would change the plan or the result (for example, "A: only the screen changes, 3 steps; B: checkout changes too, 6 steps"), and mark the one you recommend.
+3. Write `.plan2agent/work.md` in the user's language:
 
    ```markdown
    # <topic>
@@ -32,10 +33,13 @@ Keep what you tell the user short and plain: the point first, then a few short b
 
    ## Notes
    - Facts or decisions the next session needs.
+
+   ## Next
+   - <work>: <later part>, one line each, only when the work is split.
    ```
 
-   Break the topic into steps that each end with something working. Keep the file short; leave out what the code and git history already record.
-3. Show the goal and steps to the user and ask them to confirm. Don't change any other file until they do. If they ask for changes, update the file and ask again.
+   Break the topic into steps that each end with something working. If it needs more than about 7 steps, propose splitting it into parts and do one part at a time: only the current part gets steps, and the other parts go under `## Next`, each line readable on its own (for example, "A/B test: log clicks"). Keep the file short; leave out what the code and git history already record.
+4. Show the goal and steps to the user and ask them to confirm. Don't change any other file until they do. If they ask for changes, update the file and ask again.
 
 ## Build
 
@@ -48,5 +52,6 @@ Keep what you tell the user short and plain: the point first, then a few short b
 ## Finish
 
 1. When every step is checked, tell the user in a few short lines what was built, the main files changed, and what is in `.plan2agent/artifacts/`, and ask them to confirm the work is complete.
-2. Once they confirm, move anything they want to keep out of `.plan2agent/artifacts/` to where they say. Then delete `.plan2agent/work.md` and `.plan2agent/artifacts/`, and `.plan2agent/` if it is now empty. The history stays in git.
-3. The next request starts a new work file.
+2. Once they confirm, move anything they want to keep out of `.plan2agent/artifacts/` to where they say, then delete `.plan2agent/artifacts/`.
+3. If parts are left under `## Next`, ask whether to start the next one. If yes, rewrite `work.md` for that part as in Plan, keeping the remaining parts under `## Next`. If not now, cut `work.md` down to its `## Next` section so a later session can pick it up.
+4. If no parts are left, or the user drops them, delete `.plan2agent/work.md`, and `.plan2agent/` if it is now empty. The history stays in git. The next request starts a new work file.
